@@ -16,6 +16,12 @@ const PANEL_TOKEN = process.env.YSTUDIOS_TOKEN || "";
 let minecraft = null;
 let logs = [];
 let serverStatus = "offline";
+const audits = [];
+
+const JOB_KITS = {
+  agricultor: "Granjero",
+  granjero: "Granjero"
+};
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
@@ -104,6 +110,109 @@ app.post("/api/command", (req, res) => {
   pushLog(`> ${command}`);
   res.json({ ok: true });
 });
+
+function requireMinecraft(req, res) {
+  if (!minecraft || minecraft.killed) {
+    res.status(409).json({ ok: false, error: "El servidor está detenido" });
+    return false;
+  }
+  return true;
+}
+
+function executeMinecraftCommand(command) {
+  minecraft.stdin.write(`${command}\n`);
+  pushLog(`> ${command}`);
+}
+
+function cleanPlayerName(value) {
+  return String(value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16);
+}
+
+function cleanPluginValue(value) {
+  return String(value || "").trim().replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 64);
+}
+
+app.get("/api/kits", (_req, res) => {
+  const kitDir = path.join(SERVER_DIR, "plugins", "PlayerKits2", "kits");
+  if (!fs.existsSync(kitDir)) return res.json({ kits: [] });
+  const kits = fs.readdirSync(kitDir)
+    .filter(name => name.toLowerCase().endsWith(".yml"))
+    .map(name => name.slice(0, -4))
+    .sort((a, b) => a.localeCompare(b));
+  res.json({ kits });
+});
+
+app.get("/api/roles", (_req, res) => {
+  res.json({ roles: ["default", "helper", "mod", "t.mod", "owner"] });
+});
+
+app.get("/api/jobs", (_req, res) => {
+  res.json({
+    jobs: ["agricultor", "minero", "Constructor", "Cazador", "carpintero", "explorador", "pescador", "cavador"]
+  });
+});
+
+app.post("/api/role", (req, res) => {
+  if (!requireMinecraft(req, res)) return;
+  const player = cleanPlayerName(req.body.player);
+  const role = cleanPluginValue(req.body.role);
+  if (!player || !role) return res.status(400).json({ ok: false, error: "Jugador o rango inválido" });
+
+  executeMinecraftCommand(`lp user ${player} parent set ${role}`);
+  audits.push({ at: new Date().toISOString(), action: "role", player, role });
+  res.json({ ok: true, message: `${player} ahora tiene el rango ${role}` });
+});
+
+app.post("/api/job", (req, res) => {
+  if (!requireMinecraft(req, res)) return;
+  const player = cleanPlayerName(req.body.player);
+  const job = cleanPluginValue(req.body.job);
+  const action = req.body.action === "remove" ? "remove" : "assign";
+  if (!player || !job) return res.status(400).json({ ok: false, error: "Jugador o trabajo inválido" });
+
+  if (action === "remove") {
+    executeMinecraftCommand(`jobs fire ${player} ${job}`);
+  } else {
+    executeMinecraftCommand(`jobs employ ${player} ${job}`);
+  }
+
+  const kit = JOB_KITS[job.toLowerCase()];
+  if (kit) {
+    if (action === "assign") {
+      executeMinecraftCommand(`lp user ${player} permission set playerkits.kit.${kit} true`);
+    } else {
+      executeMinecraftCommand(`lp user ${player} permission unset playerkits.kit.${kit}`);
+    }
+  }
+
+  audits.push({ at: new Date().toISOString(), action: action === "assign" ? "job.assign" : "job.remove", player, job, kit: kit || null });
+  res.json({ ok: true, message: `${action === "assign" ? "Trabajo asignado" : "Trabajo retirado"}: ${job}` });
+});
+
+app.post("/api/kit/grant", (req, res) => {
+  if (!requireMinecraft(req, res)) return;
+  const player = cleanPlayerName(req.body.player);
+  const kit = cleanPluginValue(req.body.kit);
+  if (!player || !kit) return res.status(400).json({ ok: false, error: "Jugador o kit inválido" });
+
+  executeMinecraftCommand(`lp user ${player} permission set playerkits.kit.${kit} true`);
+  executeMinecraftCommand(`kit give ${kit} ${player}`);
+  audits.push({ at: new Date().toISOString(), action: "kit.grant", player, kit });
+  res.json({ ok: true, message: `Kit ${kit} entregado a ${player}` });
+});
+
+app.post("/api/kit/revoke", (req, res) => {
+  if (!requireMinecraft(req, res)) return;
+  const player = cleanPlayerName(req.body.player);
+  const kit = cleanPluginValue(req.body.kit);
+  if (!player || !kit) return res.status(400).json({ ok: false, error: "Jugador o kit inválido" });
+
+  executeMinecraftCommand(`lp user ${player} permission unset playerkits.kit.${kit}`);
+  audits.push({ at: new Date().toISOString(), action: "kit.revoke", player, kit });
+  res.json({ ok: true, message: `Acceso al kit ${kit} retirado de ${player}` });
+});
+
+app.get("/api/audits", (_req, res) => res.json({ audits: audits.slice(-100).reverse() }));
 
 app.get("/api/files", (req, res) => {
   const requested = path.resolve(SERVER_DIR, String(req.query.path || "."));

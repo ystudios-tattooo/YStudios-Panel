@@ -54,8 +54,37 @@
     </section>
 
     <section id="users" class="view">
-      <article class="panel"><div class="panel-title"><h3>Usuarios del panel</h3><button class="btn success" id="addUser">Añadir usuario</button></div>
-        <div class="table"><div><strong>Usuario</strong><strong>Rol</strong><strong>Estado</strong></div><div><span>yaret</span><span>Administrador</span><span class="status online">Activo</span></div></div>
+      <article class="panel">
+        <div class="panel-title"><h3>Roles, trabajos y kits</h3></div>
+        <div class="management-grid">
+          <div class="management-box">
+            <h4>Jugador y rango LuckPerms</h4>
+            <input id="rolePlayer" class="field" placeholder="Nombre del jugador">
+            <select id="roleSelect" class="field"></select>
+            <button id="applyRole" class="btn success">Asignar rango</button>
+          </div>
+          <div class="management-box">
+            <h4>Trabajo</h4>
+            <input id="jobPlayer" class="field" placeholder="Nombre del jugador">
+            <select id="jobSelect" class="field"></select>
+            <div class="inline-actions">
+              <button id="assignJob" class="btn success">Asignar</button>
+              <button id="removeJob" class="btn danger">Retirar</button>
+            </div>
+          </div>
+          <div class="management-box">
+            <h4>Kit exclusivo</h4>
+            <input id="kitPlayer" class="field" placeholder="Nombre del jugador">
+            <select id="kitSelect" class="field"></select>
+            <div class="inline-actions">
+              <button id="grantKit" class="btn success">Entregar kit</button>
+              <button id="revokeKit" class="btn danger">Retirar acceso</button>
+            </div>
+          </div>
+        </div>
+        <p id="managementResult" class="muted">Las acciones quedan registradas en el servidor.</p>
+        <div class="panel-title"><h3>Actividad administrativa</h3></div>
+        <div id="auditList" class="audit-list"></div>
       </article>
     </section>
 

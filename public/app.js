@@ -72,7 +72,65 @@ $("#backupBtn").onclick = async () => {
   } catch (error) { $("#backupResult").textContent = error.message; }
 };
 
-$("#addUser").onclick = () => alert("La gestión completa de usuarios se puede conectar a una base de datos en la siguiente fase.");
+async function loadManagement() {
+  try {
+    const [kits, roles, jobs, audits] = await Promise.all([
+      api("/api/kits"),
+      api("/api/roles"),
+      api("/api/jobs"),
+      api("/api/audits")
+    ]);
+    $("#kitSelect").innerHTML = kits.kits.map(kit => `<option value="${kit}">${kit}</option>`).join("");
+    $("#roleSelect").innerHTML = roles.roles.map(role => `<option value="${role}">${role}</option>`).join("");
+    $("#jobSelect").innerHTML = jobs.jobs.map(job => `<option value="${job}">${job}</option>`).join("");
+    $("#auditList").innerHTML = audits.audits.length
+      ? audits.audits.map(row => `<div class="audit-row">${row.at} · ${row.action} · ${row.player}${row.role ? ` · ${row.role}` : ""}${row.job ? ` · ${row.job}` : ""}${row.kit ? ` · ${row.kit}` : ""}</div>`).join("")
+      : '<div class="audit-row">Sin acciones registradas</div>';
+  } catch (error) {
+    $("#managementResult").textContent = error.message;
+  }
+}
+
+async function managementAction(endpoint, body) {
+  try {
+    const result = await api(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    $("#managementResult").textContent = result.message;
+    await loadManagement();
+  } catch (error) {
+    $("#managementResult").textContent = error.message;
+  }
+}
+
+$("#applyRole").onclick = () => managementAction("/api/role", {
+  player: $("#rolePlayer").value,
+  role: $("#roleSelect").value
+});
+
+$("#assignJob").onclick = () => managementAction("/api/job", {
+  player: $("#jobPlayer").value,
+  job: $("#jobSelect").value,
+  action: "assign"
+});
+
+$("#removeJob").onclick = () => managementAction("/api/job", {
+  player: $("#jobPlayer").value,
+  job: $("#jobSelect").value,
+  action: "remove"
+});
+
+$("#grantKit").onclick = () => managementAction("/api/kit/grant", {
+  player: $("#kitPlayer").value,
+  kit: $("#kitSelect").value
+});
+
+$("#revokeKit").onclick = () => managementAction("/api/kit/revoke", {
+  player: $("#kitPlayer").value,
+  kit: $("#kitSelect").value
+});
 
 document.querySelectorAll(".nav").forEach(button => button.onclick = () => {
   document.querySelectorAll(".nav").forEach(item => item.classList.remove("active"));
@@ -80,7 +138,9 @@ document.querySelectorAll(".nav").forEach(button => button.onclick = () => {
   button.classList.add("active");
   $(`#${button.dataset.view}`).classList.add("active");
   if (button.dataset.view === "files") loadFiles();
+  if (button.dataset.view === "users") loadManagement();
 });
 
 refreshStatus();
+loadManagement();
 refreshTimer = setInterval(refreshStatus, 3000);
