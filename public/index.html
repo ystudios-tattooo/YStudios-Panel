@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YStudios Panel</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><span class="brand-mark">Y</span><div><strong>YSTUDIOS</strong><small>PANEL</small></div></div>
+    <nav>
+      <button class="nav active" data-view="overview">Resumen</button>
+      <button class="nav" data-view="console">Consola</button>
+      <button class="nav" data-view="files">Archivos</button>
+      <button class="nav" data-view="backups">Respaldos</button>
+      <button class="nav" data-view="users">Usuarios</button>
+      <button class="nav" data-view="cameras">Cámaras</button>
+    </nav>
+  </aside>
+  <main>
+    <header>
+      <div><p class="eyebrow">SERVICIO PRINCIPAL</p><h1>Minecraft Survival</h1></div>
+      <div class="header-actions">
+        <span id="statusBadge" class="status offline">Offline</span>
+        <button id="startBtn" class="btn success">Iniciar</button>
+        <button id="restartBtn" class="btn">Reiniciar</button>
+        <button id="stopBtn" class="btn danger">Detener</button>
+      </div>
+    </header>
+
+    <section id="overview" class="view active">
+      <div class="grid cards">
+        <article class="card"><p>Estado</p><h2 id="statusText">Offline</h2></article>
+        <article class="card"><p>Puerto</p><h2>25565</h2></article>
+        <article class="card"><p>Jugadores máximos</p><h2>20</h2></article>
+        <article class="card"><p>Directorio</p><h2 id="serverDir" class="small">-</h2></article>
+      </div>
+      <article class="panel"><div class="panel-title"><h3>Actividad del servidor</h3><button id="refreshLog" class="icon-btn">Actualizar</button></div><pre id="activity" class="log">Esperando conexión...</pre></article>
+    </section>
+
+    <section id="console" class="view">
+      <article class="panel"><div class="panel-title"><h3>Consola en vivo</h3></div><pre id="consoleLog" class="log tall"></pre>
+        <form id="commandForm" class="command"><input id="commandInput" placeholder="Escribe un comando..." autocomplete="off"><button class="btn success">Enviar</button></form>
+      </article>
+    </section>
+
+    <section id="files" class="view">
+      <article class="panel"><div class="panel-title"><h3>Archivos del servidor</h3><button id="parentDir" class="icon-btn">Subir nivel</button></div><div id="fileList" class="file-list"></div></article>
+    </section>
+
+    <section id="backups" class="view">
+      <article class="panel"><div class="panel-title"><h3>Copias de seguridad</h3><button id="backupBtn" class="btn success">Crear respaldo</button></div><p id="backupResult" class="muted">Los respaldos se guardan en la carpeta <code>backups</code> del servidor.</p></article>
+    </section>
+
+    <section id="users" class="view">
+      <article class="panel"><div class="panel-title"><h3>Usuarios del panel</h3><button class="btn success" id="addUser">Añadir usuario</button></div>
+        <div class="table"><div><strong>Usuario</strong><strong>Rol</strong><strong>Estado</strong></div><div><span>yaret</span><span>Administrador</span><span class="status online">Activo</span></div></div>
+      </article>
+    </section>
+
+    <section id="cameras" class="view">
+      <article class="panel"><div class="panel-title"><h3>Sesiones y actividad</h3></div><div class="camera-grid"><div class="camera"><span>Sin cámaras configuradas</span></div><div class="camera"><span>Integración RTSP/Webcam disponible próximamente</span></div></div></article>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

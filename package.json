@@ -1,0 +1,27 @@
+{
+  "name": "ystudios-panel",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "desktop": "electron .",
+    "build:desktop": "electron-builder --win"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "express": "^5.1.0",
+    "mime": "^4.0.7"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.ystudios.panel",
+    "productName": "YStudios Panel",
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis" }
+  }
+}

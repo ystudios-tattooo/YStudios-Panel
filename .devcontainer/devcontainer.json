@@ -1,0 +1,11 @@
+{
+  "name": "YStudios Panel",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:2-22-bullseye",
+  "forwardPorts": [3000, 25565],
+  "portsAttributes": {
+    "3000": { "label": "YStudios Panel", "onAutoForward": "openPreview" },
+    "25565": { "label": "Minecraft", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "npm install",
+  "postStartCommand": "npm start"
+}
